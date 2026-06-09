@@ -1,0 +1,19 @@
+# Copy this file to terraform.tfvars and fill in your values.
+# terraform.tfvars is gitignored — never commit the real file.
+
+proxmox_endpoint  = "https://YOUR_PROXMOX_IP:8006/"
+proxmox_api_token = "root@pam!opentofu=PASTE_YOUR_TOKEN_SECRET_HERE"
+proxmox_insecure  = true
+proxmox_node      = "infra-pve1-prod"
+
+# Paste the full contents of your ~/.ssh/id_ed25519.pub (or id_rsa.pub)
+ssh_public_key = "ssh-ed25519 AAAA... you@hostname"
+
+# Network — update to match your environment
+vm_gateway   = "10.0.31.1"
+dns_servers  = ["1.1.1.1", "8.8.8.8"]
+
+# VM sizing — defaults are 2 vCPU / 4 GB / 20 GB per node
+# vm_cpu_cores    = 2
+# vm_memory_mb    = 4096
+# vm_disk_size_gb = 20
