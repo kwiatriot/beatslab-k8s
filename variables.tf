@@ -15,6 +15,12 @@ variable "proxmox_insecure" {
   default     = true
 }
 
+variable "proxmox_ssh_username" {
+  description = "SSH username for the Proxmox node (used by provider to import disks)"
+  type        = string
+  default     = "root"
+}
+
 variable "proxmox_node" {
   description = "Proxmox node name to deploy VMs on"
   type        = string
