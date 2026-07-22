@@ -1,27 +1,32 @@
 locals {
-  k3s_nodes = {
-    "k3s-server" = {
+  k8s_nodes = {
+    "k8s-server" = {
       vm_id      = 300
       ip_address = "10.0.31.51/24"
       role       = "control-plane"
     }
-    "k3s-agent" = {
+    "k8s-worker-1" = {
       vm_id      = 301
       ip_address = "10.0.31.52/24"
+      role       = "worker"
+    },
+    "k8s-worker-2" = {
+      vm_id      = 302 
+      ip_address = "10.0.31.53/24"
       role       = "worker"
     }
   }
 }
 
-resource "proxmox_virtual_environment_vm" "k3s_nodes" {
-  for_each = local.k3s_nodes
+resource "proxmox_virtual_environment_vm" "k8s_nodes" {
+  for_each = local.k8s_nodes
 
   name        = each.key
-  description = "k3s ${each.value.role} — KCNA homelab"
+  description = "k8s ${each.value.role} — CKA homelab"
   node_name   = var.proxmox_node
   vm_id       = each.value.vm_id
   on_boot     = false
-  tags        = ["k8s", "k3s", each.value.role]
+  tags        = ["k8s", each.value.role]
 
   cpu {
     cores   = var.vm_cpu_cores
