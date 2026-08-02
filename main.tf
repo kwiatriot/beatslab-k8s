@@ -1,18 +1,38 @@
 locals {
   k8s_nodes = {
-    "k8s-server" = {
-      vm_id      = 300
+    "k8s-server-1" = {
+      vm_id      = 301
       ip_address = "10.0.31.51/24"
       role       = "control-plane"
     }
-    "k8s-worker-1" = {
-      vm_id      = 301
+    "k8s-server-2" = {
+      vm_id      = 302
       ip_address = "10.0.31.52/24"
+      role       = "control-plane"
+    },
+    "k8s-server-3" = {
+      vm_id      = 303
+      ip_address = "10.0.31.53/24"
+      role       = "control-plane"
+    }
+    "k8s-worker-1" = {
+      vm_id      = 304
+      ip_address = "10.0.31.54/24"
       role       = "worker"
     },
     "k8s-worker-2" = {
-      vm_id      = 302 
-      ip_address = "10.0.31.53/24"
+      vm_id      = 305
+      ip_address = "10.0.31.55/24"
+      role       = "worker"
+    }
+    "k8s-worker-3" = {
+      vm_id      = 306
+      ip_address = "10.0.31.56/24"
+      role       = "worker"
+    },
+    "k8s-worker-4" = {
+      vm_id      = 307
+      ip_address = "10.0.31.57/24"
       role       = "worker"
     }
   }

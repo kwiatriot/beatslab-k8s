@@ -12,3 +12,8 @@ output "ssh_commands" {
   description = "SSH commands to connect to each node after first boot"
   value       = { for k, v in local.k8s_nodes : k => "ssh ubuntu@${split("/", v.ip_address)[0]}" }
 }
+
+output "control_plane_vip" {
+  description = "Floating VIP for the HA control-plane endpoint — kube-vip must be configured to advertise this, it is not assigned to any VM"
+  value       = var.control_plane_vip
+}

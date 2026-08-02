@@ -61,3 +61,9 @@ variable "vm_disk_size_gb" {
   type        = number
   default     = 20
 }
+
+variable "control_plane_vip" {
+  description = "Floating VIP for the HA control-plane endpoint (kube-vip, ARP mode). Must be a free, unassigned address on the same VLAN/subnet as the nodes, outside any DHCP range — it is not attached to any VM here, kube-vip advertises it at runtime."
+  type        = string
+  default     = "10.0.31.59"
+}
