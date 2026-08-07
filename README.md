@@ -1,1 +1,57 @@
-# beatslab-k3s
+# beatslab-k8s
+
+Terraform (OpenTofu) config that provisions a 7-VM Proxmox homelab cluster —
+3 control-plane + 4 worker nodes — used for hands-on CKA/Kubernetes study.
+Despite the repo name, the accompanying runbooks bootstrap a `kubeadm`
+cluster, to match the CKA exam environment.
+
+## Topology
+
+| Hostname       | VM ID | IP            | Role          |
+|----------------|-------|---------------|---------------|
+| k8s-server-1   | 301   | 10.0.31.51/24 | control-plane |
+| k8s-server-2   | 302   | 10.0.31.52/24 | control-plane |
+| k8s-server-3   | 303   | 10.0.31.53/24 | control-plane |
+| k8s-worker-1   | 304   | 10.0.31.54/24 | worker        |
+| k8s-worker-2   | 305   | 10.0.31.55/24 | worker        |
+| k8s-worker-3   | 306   | 10.0.31.56/24 | worker        |
+| k8s-worker-4   | 307   | 10.0.31.57/24 | worker        |
+
+Control-plane HA is fronted by a floating VIP (`control_plane_vip`,
+default `10.0.31.59`) advertised at runtime by kube-vip — it isn't attached
+to any VM by Terraform. Defined in [main.tf](main.tf), sized via
+[variables.tf](variables.tf).
+
+## Prerequisites
+
+- A Proxmox host reachable over the API, with an `ubuntu-24.04-server-cloudimg-amd64.img`
+  already present at `local:iso/` on the target node
+- Terraform >= 1.8 (or OpenTofu) and the [bpg/proxmox](https://registry.terraform.io/providers/bpg/proxmox) provider
+- SSH access from the Terraform host to the Proxmox node (used by the provider to import disks)
+- An SSH keypair to inject into the VMs via cloud-init
+
+## Usage
+
+```bash
+cp terraform.tfvars.example terraform.tfvars
+# edit terraform.tfvars: Proxmox endpoint/token, SSH key, network settings
+
+terraform init
+terraform plan
+terraform apply
+```
+
+Outputs (see [outputs.tf](outputs.tf)) include each VM's ID, IP address, a
+ready-to-use `ssh` command per node, and the control-plane VIP.
+
+`terraform.tfvars` holds secrets and is gitignored — never commit it.
+
+## Docs
+
+Runbooks in [docs/](docs/) pick up after `terraform apply`, in order:
+
+1. [cka-cluster-bootstrap.md](docs/cka-cluster-bootstrap.md) — bootstrap the kubeadm HA cluster on the provisioned VMs
+2. [kubeadm-cluster-upgrade.md](docs/kubeadm-cluster-upgrade.md) — upgrade the cluster one minor version at a time
+3. [cka-deployments-scheduling-practice.md](docs/cka-deployments-scheduling-practice.md) — rolling updates, multi-container pods, scheduling constraints, resource limits
+4. [cka-quota-rbac-context-practice.md](docs/cka-quota-rbac-context-practice.md) — resource quotas, RBAC aggregation, kubeconfig contexts
+5. [nano-vim-editing-cheatsheet.md](docs/nano-vim-editing-cheatsheet.md) — nano vs. vim quick reference for exam-speed YAML editing
