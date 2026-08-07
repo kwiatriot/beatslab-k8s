@@ -55,3 +55,7 @@ Runbooks in [docs/](docs/) pick up after `terraform apply`, in order:
 3. [cka-deployments-scheduling-practice.md](docs/cka-deployments-scheduling-practice.md) — rolling updates, multi-container pods, scheduling constraints, resource limits
 4. [cka-quota-rbac-context-practice.md](docs/cka-quota-rbac-context-practice.md) — resource quotas, RBAC aggregation, kubeconfig contexts
 5. [nano-vim-editing-cheatsheet.md](docs/nano-vim-editing-cheatsheet.md) — nano vs. vim quick reference for exam-speed YAML editing
+
+## Study Plan
+
+[Notion study plan](https://app.notion.com/p/kwiatriot/Kubernetes-Certification-Program-37271b08930781cc9e3fd5289493a86c?source=copy_link)
