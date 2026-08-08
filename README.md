@@ -51,10 +51,12 @@ ready-to-use `ssh` command per node, and the control-plane VIP.
 Runbooks in [docs/](docs/) pick up after `terraform apply`, in order:
 
 1. [cka-cluster-bootstrap.md](docs/cka-cluster-bootstrap.md) — bootstrap the kubeadm HA cluster on the provisioned VMs
-2. [kubeadm-cluster-upgrade.md](docs/kubeadm-cluster-upgrade.md) — upgrade the cluster one minor version at a time
+2. [cka-kubeadm-cluster-upgrade.md](docs/cka-kubeadm-cluster-upgrade.md) — upgrade the cluster one minor version at a time
 3. [cka-deployments-scheduling-practice.md](docs/cka-deployments-scheduling-practice.md) — rolling updates, multi-container pods, scheduling constraints, resource limits
 4. [cka-quota-rbac-context-practice.md](docs/cka-quota-rbac-context-practice.md) — resource quotas, RBAC aggregation, kubeconfig contexts
-5. [nano-vim-editing-cheatsheet.md](docs/nano-vim-editing-cheatsheet.md) — nano vs. vim quick reference for exam-speed YAML editing
+5. [cka-external-dns-cloudflare.md](docs/cka-external-dns-cloudflare.md) - working with externalDNS and cloudflare
+6. [nano-vim-editing-cheatsheet.md](docs/nano-vim-editing-cheatsheet.md) — nano vs. vim quick reference for exam-speed YAML editing
+7. [ica-install-bookinfo.md](docs/ica-install-bookinfo.md) — install Istio on the cluster and deploy Bookinfo (ICA study plan, Week 13)
 
 ## Study Plan
 
