@@ -191,7 +191,7 @@ Notes on the non-obvious flags:
   recording an owner ID. This is how it tells "records I manage" apart from
   records you or someone else created by hand, and prevents two ExternalDNS
   instances (or a stale one) from fighting over the same record. Pick a
-  unique owner ID per cluster/instance — `beatslab-k3s` here.
+  unique owner ID per cluster/instance — `beatslab-k8s` here.
 - **`--policy=upsert-only`** — ExternalDNS creates/updates records but never
   deletes them, even if the owning Service/Ingress is deleted. This is the
   safer default for a homelab zone that might have other manually-created
@@ -349,7 +349,7 @@ curl -s -H "Authorization: Bearer <token>" \
 Or check the dashboard directly: DNS → Records for `kwiatriot.dev`. You
 should see the `A` record(s) plus the paired `TXT` ownership record
 (`external-dns-nodeport-demo.kwiatriot.dev` or similar, content includes
-`heritage=external-dns,external-dns/owner=beatslab-k3s`).
+`heritage=external-dns,external-dns/owner=beatslab-k8s`).
 
 ## Cleanup
 
