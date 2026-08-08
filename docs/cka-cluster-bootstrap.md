@@ -544,6 +544,45 @@ exactly how you'd fix a broken control-plane component on the exam.
 
 ---
 
+## 13. LoadBalancer IP pool for Services (kube-vip-cloud-provider)
+
+Step 5 already brought up kube-vip's static pod with `--services --arp`, which
+means it's watching for `LoadBalancer`-type Services and will ARP-announce
+whatever IP ends up on `spec.loadBalancerIP` — it just doesn't assign that IP
+itself. `kube-vip-cloud-provider` is the small IPAM add-on that does: it
+watches new `LoadBalancer` Services and fills in `loadBalancerIP` from a pool
+you define, so `kubectl get svc` shows an `EXTERNAL-IP` automatically instead
+of `<pending>`.
+
+**Manual**, from your workstation (or any node with `kubectl` configured):
+
+```bash
+kubectl apply -f manifests/kube-system/kube-vip-cloud-provider.yaml
+kubectl apply -f manifests/kube-system/kubevip-configmap.yaml
+```
+
+The ConfigMap's `range-global` key is `10.0.31.60-10.0.31.70` — free space on
+VLAN 31 between the node IPs (`.51`–`.57`) and the control-plane VIP (`.59`).
+Confirm that range is also outside your router's DHCP scope before widening
+it, and see `manifests/kube-system/kubevip-configmap.yaml` for how to scope a
+range to one namespace instead of cluster-wide (`range-<namespace>` /
+`cidr-<namespace>` keys).
+
+Verify:
+
+```bash
+kubectl get svc -A --field-selector spec.type=LoadBalancer
+# EXTERNAL-IP should populate from the pool within a few seconds
+kubectl logs -n kube-system -l app.kubernetes.io/name=kube-vip-cloud-provider --tail=20
+```
+
+If `EXTERNAL-IP` stays `<pending>`, check the cloud-provider pod's logs for
+`no address pools could be found` — that means the ConfigMap wasn't applied
+yet or `range-global` is missing/malformed; it retries with backoff so it can
+take up to ~30s to pick up a ConfigMap that landed after the Service did.
+
+---
+
 ## Troubleshooting notes specific to this environment
 
 - **Reset and retry:** `sudo kubeadm reset -f` on the affected node, then

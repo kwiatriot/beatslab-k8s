@@ -88,6 +88,9 @@ never touches the working tree or git history.
 ExternalDNS needs read access to Services, Pods, EndpointSlices, Ingresses,
 and Nodes cluster-wide to compute targets.
 
+Saved as [`manifests/external-dns/cloudflare/rbac.yaml`](../manifests/external-dns/cloudflare/rbac.yaml)
+in this repo.
+
 ```yaml
 # external-dns-rbac.yaml
 apiVersion: v1
@@ -139,6 +142,9 @@ match. A mismatch here is the single most common reason ExternalDNS logs
 `forbidden` errors on startup.
 
 ## 4. Deploy ExternalDNS
+
+Saved as [`manifests/external-dns/cloudflare/deployment.yaml`](../manifests/external-dns/cloudflare/deployment.yaml)
+in this repo (with `--dry-run` still in place, per step 4a below).
 
 ```yaml
 # external-dns-deployment.yaml

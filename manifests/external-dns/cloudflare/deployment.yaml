@@ -1,0 +1,43 @@
+# From docs/cka-external-dns-cloudflare.md, step 4.
+# --dry-run is left in place here per step 4a: apply once, watch
+# `kubectl logs -n external-dns deploy/external-dns -f` for the "Would create
+# A record ..." lines, then delete the --dry-run line and re-apply for real.
+# Requires a `cloudflare-api-token` Secret (key: api-token) in external-dns,
+# scoped to the zone-id-filter below.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: external-dns
+  namespace: external-dns
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: external-dns
+  template:
+    metadata:
+      labels:
+        app: external-dns
+    spec:
+      serviceAccountName: external-dns
+      containers:
+        - name: external-dns
+          image: registry.k8s.io/external-dns/external-dns:v0.21.0
+          args:
+            - --source=service
+            - --source=ingress
+            - --provider=cloudflare
+            - --domain-filter=kwiatriot.dev
+            - --zone-id-filter=d8ba16c6213acae41f1873ba38995cfe
+            - --registry=txt
+            - --txt-owner-id=beatslab-k8s
+            - --policy=upsert-only
+            # start read-only the first time through — see step 4a
+            - --dry-run
+          env:
+            - name: CF_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cloudflare-api-token
+                  key: api-token

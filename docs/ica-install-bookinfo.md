@@ -8,8 +8,12 @@ confirm sidecar injection works end to end.
 
 Runs entirely from your workstation against the cluster's kubeconfig
 (`~/.kube/config` pointed at the `10.0.31.59:6443` VIP) — no SSH into any
-node required. **Exam pins Istio to v1.26**; the install step below pins the
+node required. **Exam pins Istio to v1.30**; the install step below pins the
 download to match rather than pulling whatever `latest` resolves to that day.
+(The study plan and an earlier version of this doc said v1.26 — that was
+wrong; 1.30.3 is current as of August 2026. Reconfirm against the
+[release notes](https://istio.io/latest/news/releases/) before locking in a
+patch version, same as the CKA doc does for the Kubernetes version.)
 
 ---
 
@@ -20,18 +24,18 @@ download to match rather than pulling whatever `latest` resolves to that day.
 - All 7 nodes `Ready` with the CNI installed (step 8 of the same doc) —
   Istio's own pods need pod networking up first
 
-## 1. Download istioctl matching Istio v1.26
+## 1. Download istioctl matching Istio v1.30
 
 ```bash
-curl -L https://istio.io/downloadIstio | ISTIO_VERSION=1.26.0 sh -
-export PATH="$PWD/istio-1.26.0/bin:$PATH"
+curl -L https://istio.io/downloadIstio | ISTIO_VERSION=1.30.3 sh -
+export PATH="$PWD/istio-1.30.3/bin:$PATH"
 istioctl version --remote=false
 ```
 
 Check the [Istio release notes](https://istio.io/latest/news/releases/) for
-the current 1.26.x patch before running this — bump `ISTIO_VERSION` (and the
+the current 1.30.x patch before running this — bump `ISTIO_VERSION` (and the
 matching path in the `export`) to whatever patch is latest, since the exam
-tracks the minor version (1.26) not a specific patch.
+tracks the minor version (1.30) not a specific patch.
 
 ## 2. Install Istio demo profile
 
@@ -74,7 +78,7 @@ kubectl get pods -w
 ```
 
 `samples/` ships inside the istioctl download from step 1
-(`istio-1.26.0/samples/bookinfo/...`) — run this from that directory, or
+(`istio-1.30.3/samples/bookinfo/...`) — run this from that directory, or
 reference the full path.
 
 ## 6. Verify sidecar injection
@@ -101,6 +105,49 @@ between meshed pods works over their sidecars — `-c ratings` targets the app
 container specifically since the pod now has two containers per step 6, and
 `curl` here is going straight through the mesh (pod-to-Service DNS) rather
 than through the ingress gateway, which is Wednesday's task.
+
+## 8. Delete/uninstall a version
+
+Two different things can need deleting: the Istio control plane running
+*in the cluster*, and an old istioctl *download on your workstation*. Useful
+when bumping to a new minor version (like this doc just did, 1.26 → 1.30) —
+clear out the old one so `istioctl` on your `PATH` and the control plane in
+the cluster don't drift apart.
+
+**Remove Istio from the cluster:**
+
+```bash
+istioctl uninstall --purge -y
+kubectl delete namespace istio-system
+```
+
+`--purge` removes cluster-scoped resources (CRDs, mutating/validating
+webhooks, cluster roles) in addition to the control plane itself, not just
+the `istiod`/gateway Deployments — without it, stale CRDs and the injection
+webhook can linger and interfere with a fresh install. `-y` skips the
+confirmation prompt (same convention as `install`). The `istio-system`
+namespace itself isn't removed by `uninstall`, hence the second command.
+
+If you're running multiple control plane **revisions** side by side (the
+canary-upgrade pattern from Week 17), target just one with `-r`/`--revision`
+instead of tearing down everything:
+
+```bash
+istioctl uninstall --revision canary -y
+```
+
+**Remove an old istioctl download locally**, once nothing on your `PATH`
+still needs it:
+
+```bash
+rm -rf ./istio-1.26.0
+```
+
+`istio.io/downloadIstio` doesn't install anything system-wide — each version
+just unpacks into its own `istio-<version>/` directory in the current
+working directory — so "uninstalling" a version locally is just deleting
+that directory and removing it from `PATH`/`export` in your shell profile if
+you'd pinned it there.
 
 ---
 

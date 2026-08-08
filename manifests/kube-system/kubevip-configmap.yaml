@@ -1,0 +1,13 @@
+# IP pool consumed by kube-vip-cloud-provider.yaml. Every LoadBalancer Service
+# in every namespace draws from range-global unless a per-namespace
+# range-<namespace>/cidr-<namespace> key overrides it (see kube-vip-cloud-provider
+# docs for that syntax). Nodes are .51-.57, the control-plane VIP is .59 on
+# VLAN 31 (10.0.31.0/24) — .60-.70 is free of both; confirm it's also outside
+# your router's DHCP scope before growing the range.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubevip
+  namespace: kube-system
+data:
+  range-global: 10.0.31.60-10.0.31.70

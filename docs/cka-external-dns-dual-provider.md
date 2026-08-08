@@ -205,6 +205,9 @@ Pinned to `v0.21.0` to match the ExternalDNS image tag used in both this doc and
 Extends the ClusterRole from the Cloudflare-only doc with the `dnsendpoints` rules,
 and binds it to two ServiceAccounts instead of one.
 
+Saved as [`manifests/external-dns/dual-provider/rbac.yaml`](../manifests/external-dns/dual-provider/rbac.yaml)
+in this repo.
+
 ```yaml
 # external-dns-rbac.yaml
 apiVersion: v1
@@ -295,6 +298,9 @@ kubectl create secret generic cloudflare-api-token \
 Zone:DNS:Edit + Zone:Zone:Read, restricted to the `kwiatriot.com` zone. Skip this if
 you're reusing a token that already covers this zone.)
 
+Saved as [`manifests/external-dns/dual-provider/cloudflare-deployment.yaml`](../manifests/external-dns/dual-provider/cloudflare-deployment.yaml)
+in this repo.
+
 ```yaml
 # external-dns-cloudflare-deployment.yaml
 apiVersion: apps/v1
@@ -339,6 +345,9 @@ spec:
 
 This one watches `DNSEndpoint` objects, not Services/Ingresses — there's nothing for
 it to compute from cluster state, since the target is always `<hostname>.cdn.cloudflare.net`.
+
+Saved as [`manifests/external-dns/dual-provider/aws-deployment.yaml`](../manifests/external-dns/dual-provider/aws-deployment.yaml)
+in this repo.
 
 ```yaml
 # external-dns-aws-deployment.yaml

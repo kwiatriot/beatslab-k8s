@@ -1,0 +1,40 @@
+# From docs/cka-external-dns-dual-provider.md, step 6.
+# Requires a `cloudflare-api-token` Secret (key: api-token) in external-dns, scoped
+# to the kwiatriot.com zone (zone-id-filter below) — see the doc for the token setup.
+# --dry-run left in place per step 8: watch the logs, then remove it and re-apply.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: external-dns-cloudflare
+  namespace: external-dns
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: external-dns-cloudflare
+  template:
+    metadata:
+      labels:
+        app: external-dns-cloudflare
+    spec:
+      serviceAccountName: external-dns-cloudflare
+      containers:
+        - name: external-dns
+          image: registry.k8s.io/external-dns/external-dns:v0.21.0
+          args:
+            - --source=service
+            - --source=ingress
+            - --provider=cloudflare
+            - --domain-filter=kwiatriot.com
+            - --zone-id-filter=824fe377ba1ed9164defb16c0238edae
+            - --registry=txt
+            - --txt-owner-id=beatslab-k8s-cf
+            - --policy=upsert-only
+            - --dry-run   # remove once the log output looks right — step 8
+          env:
+            - name: CF_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cloudflare-api-token
+                  key: api-token
