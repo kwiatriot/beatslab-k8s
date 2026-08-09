@@ -492,6 +492,46 @@ reachable origin. Validating that end-to-end needs a real public IP behind the
 Ingress (e.g. a Cloudflare Tunnel) or running this same exercise against the real EKS
 cluster, where the ALB origin is already public.
 
+## 9a. (Optional) Prove the A → CNAME switch before touching EKS
+
+Everything so far produces an `A` record in Cloudflare, because
+`ingress-nginx --publish-status-address` is publishing a bare node **IP**
+(`10.0.31.54`). In production, the AWS Load Balancer Controller populates
+`Ingress.status.loadBalancer.ingress[].hostname` with the ALB's DNS name instead of
+an IP — and that distinction is all ExternalDNS looks at. The `ingress` source reads
+`status.loadBalancer.ingress[]` and, per entry, writes an `A`/`AAAA` record if it's an
+IP or a `CNAME` if it's a hostname. Nothing about `external-dns-cloudflare`'s flags,
+RBAC, or the Ingress manifest changes for that — it's the same code path either way.
+
+You can exercise that exact branch on this cluster without EKS, by publishing a
+hostname-shaped string instead of the real node IP:
+
+```bash
+kubectl get deployment ingress-nginx-controller -n ingress-nginx \
+  -o jsonpath='{.spec.template.spec.containers[0].args}'
+# find the index of the "--publish-status-address=10.0.31.54" entry, then:
+kubectl patch deployment ingress-nginx-controller -n ingress-nginx --type=json \
+  -p '[{"op":"replace","path":"/spec/template/spec/containers/0/args/<INDEX>","value":"--publish-status-address=fake-alb-1234567890.us-east-1.elb.amazonaws.com"}]'
+```
+
+(Or `kubectl edit deployment ingress-nginx-controller -n ingress-nginx` and change
+the value by hand — simpler than json-patch index math for a one-off test.) The
+string doesn't need to resolve anywhere; ExternalDNS just writes whatever's in
+`status.hostname` verbatim as the CNAME target. Keep `cloudflare-proxied: "false"` —
+this is only proving record *type* selection, and there's no reason to find out
+whether Cloudflare's proxied-record validation treats a non-resolving CNAME target
+any differently from the private-IP case above.
+
+```bash
+kubectl get ingress -n external-dns dualdns-demo -o jsonpath='{.status.loadBalancer.ingress}'
+# should now show {"hostname":"fake-alb-...elb.amazonaws.com"} instead of an ip field
+kubectl logs -n external-dns deploy/external-dns-cloudflare -f
+# expect: action=CREATE ... type=CNAME (or UPDATE, replacing the earlier A record)
+```
+
+Revert `--publish-status-address` back to the node IP afterward if you want to keep
+using this Ingress for anything else in this cluster.
+
 ## 10. Verify
 
 ```bash
@@ -687,6 +727,17 @@ spec:
 gets its `status.loadBalancer.ingress[].hostname` populated automatically with the
 real ALB DNS name once the controller provisions it — exactly what
 `external-dns-cloudflare`'s `ingress` source expects, with zero extra flags.
+
+That `.hostname` vs `.ip` distinction also changes the Cloudflare record **type**,
+automatically: the `ingress` source writes an `A`/`AAAA` record when the status entry
+is an IP, and a `CNAME` when it's a hostname. On this home cluster you've been
+getting `A` records pointed at `10.0.31.54` purely because `ingress-nginx` publishes
+a raw node IP; on EKS, the same `external-dns-cloudflare` Deployment — no flag
+changes — will instead write `CNAME` records pointing at the ALB's DNS name, which is
+also the correct target shape for an ELB/ALB (their IPs aren't stable, so pointing at
+the DNS name rather than an IP is required, not optional). Step 9a demonstrates this
+exact switch on the home cluster by faking an ALB-shaped hostname through
+`--publish-status-address`, without needing EKS to see it happen.
 
 ### 3. Network path to the Route53 and Cloudflare APIs
 
