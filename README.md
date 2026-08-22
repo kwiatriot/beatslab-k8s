@@ -57,6 +57,7 @@ Runbooks in [docs/](docs/) pick up after `terraform apply`, in order:
 5. [cka-external-dns-cloudflare.md](docs/cka-external-dns-cloudflare.md) - working with externalDNS and cloudflare
 6. [nano-vim-editing-cheatsheet.md](docs/nano-vim-editing-cheatsheet.md) — nano vs. vim quick reference for exam-speed YAML editing
 7. [ica-install-bookinfo.md](docs/ica-install-bookinfo.md) — install Istio on the cluster and deploy Bookinfo (ICA study plan, Week 13)
+8. [cka-services-networking-practice.md](docs/cka-services-networking-practice.md) — Services, Endpoints, DNS, kube-proxy internals, Gateway API, and Ingress path/host/TLS routing
 
 ## Study Plan
 

@@ -1,0 +1,46 @@
+# EKS variant of manifests/external-dns/dual-provider/aws-deployment.yaml — see
+# docs/cka-external-dns-dual-provider.md, "Differences on EKS" §§ 1 and 5.
+# Only real change from the home-cluster version: no AWS_ACCESS_KEY_ID/
+# AWS_SECRET_ACCESS_KEY env vars and no aws-route53-credentials Secret — the
+# external-dns-aws ServiceAccount (manifests/external-dns/eks/rbac.yaml) authenticates
+# via EKS Pod Identity (or IRSA on Fargate) instead. Replace <HOSTED_ZONE_ID> with the
+# real production Route53 zone ID.
+# --dry-run left in place, same as the home-cluster doc's step 8 — watch the logs,
+# then remove it and re-apply. Once validated, also consider switching
+# --policy=upsert-only to --policy=sync per the doc's EKS differences § 5, and pick a
+# permanent --txt-owner-id distinct from the beatslab-k8s-* homelab values.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: external-dns-aws
+  namespace: external-dns
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: external-dns-aws
+  template:
+    metadata:
+      labels:
+        app: external-dns-aws
+    spec:
+      serviceAccountName: external-dns-aws
+      containers:
+        - name: external-dns
+          image: registry.k8s.io/external-dns/external-dns:v0.21.0
+          args:
+            - --source=crd
+            - --crd-source-apiversion=externaldns.k8s.io/v1alpha1
+            - --crd-source-kind=DNSEndpoint
+            - --provider=aws
+            - --aws-zone-type=public
+            - --domain-filter=kwiatriot.com
+            - --zone-id-filter=<HOSTED_ZONE_ID>
+            - --registry=txt
+            - --txt-owner-id=eks-prod-aws-r53
+            - --policy=upsert-only
+            - --dry-run   # remove once the log output looks right
+          env:
+            - name: AWS_DEFAULT_REGION
+              value: us-east-1   # Route53 is global; any valid region string works here

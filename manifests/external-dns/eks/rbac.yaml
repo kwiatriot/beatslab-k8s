@@ -1,0 +1,87 @@
+# EKS variant of manifests/external-dns/dual-provider/rbac.yaml — see
+# docs/cka-external-dns-dual-provider.md, "Differences on EKS" § 1.
+# Same ClusterRole/bindings shape as the home-cluster version; the only change is the
+# external-dns-aws ServiceAccount, which authenticates to AWS via a role instead of
+# the aws-route53-credentials Secret. Two ways to wire that role up:
+#
+#   - EKS Pod Identity (default choice — anything not on Fargate): leave this
+#     ServiceAccount exactly as-is, no annotation, then run once per cluster:
+#       eksctl create addon --cluster <cluster-name> --name eks-pod-identity-agent
+#       eksctl create podidentityassociation \
+#         --cluster <cluster-name> --namespace external-dns \
+#         --service-account-name external-dns-aws \
+#         --role-arn arn:aws:iam::<ACCOUNT_ID>:role/external-dns-aws-eks
+#     The association itself binds this ServiceAccount to the role — nothing here
+#     needs to change.
+#
+#   - IRSA (only needed if this workload runs on Fargate, which doesn't support Pod
+#     Identity): uncomment the annotation below and federate the role's trust policy
+#     to the cluster's OIDC provider, condition-scoped to
+#     system:serviceaccount:external-dns:external-dns-aws.
+#
+# Also requires the DNSEndpoint CRD applied first (same as the home-cluster doc):
+#   kubectl apply --server-side=true -f \
+#     https://raw.githubusercontent.com/kubernetes-sigs/external-dns/v0.21.0/config/crd/standard/dnsendpoints.externaldns.k8s.io.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: external-dns-aws
+  namespace: external-dns
+  # annotations:
+  #   eks.amazonaws.com/role-arn: arn:aws:iam::<ACCOUNT_ID>:role/external-dns-aws-eks
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: external-dns-cloudflare
+  namespace: external-dns
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: external-dns
+rules:
+  - apiGroups: [""]
+    resources: ["services", "pods"]
+    verbs: ["get", "watch", "list"]
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["get", "watch", "list"]
+  - apiGroups: ["extensions", "networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "watch", "list"]
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["list", "watch"]
+  - apiGroups: ["externaldns.k8s.io"]
+    resources: ["dnsendpoints"]
+    verbs: ["get", "watch", "list"]
+  - apiGroups: ["externaldns.k8s.io"]
+    resources: ["dnsendpoints/status"]
+    verbs: ["update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: external-dns-aws-viewer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: external-dns
+subjects:
+  - kind: ServiceAccount
+    name: external-dns-aws
+    namespace: external-dns
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: external-dns-cloudflare-viewer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: external-dns
+subjects:
+  - kind: ServiceAccount
+    name: external-dns-cloudflare
+    namespace: external-dns
