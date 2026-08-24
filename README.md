@@ -58,6 +58,8 @@ Runbooks in [docs/](docs/) pick up after `terraform apply`, in order:
 6. [nano-vim-editing-cheatsheet.md](docs/nano-vim-editing-cheatsheet.md) — nano vs. vim quick reference for exam-speed YAML editing
 7. [ica-install-bookinfo.md](docs/ica-install-bookinfo.md) — install Istio on the cluster and deploy Bookinfo (ICA study plan, Week 13)
 8. [cka-services-networking-practice.md](docs/cka-services-networking-practice.md) — Services, Endpoints, DNS, kube-proxy internals, Gateway API, and Ingress path/host/TLS routing
+9. [ica-traffic-management-practice.md](docs/ica-traffic-management-practice.md) — Istio VirtualService/DestinationRule routing, canary traffic shifting, fault injection, timeouts/retries, and circuit breaking (ICA study plan)
+10. [ica-security-mtls-authz-practice.md](docs/ica-security-mtls-authz-practice.md) — PeerAuthentication mTLS modes, ISTIO_MUTUAL DestinationRules, default-deny AuthorizationPolicy, and JWT-based RequestAuthentication (ICA study plan)
 
 ## Study Plan
 
