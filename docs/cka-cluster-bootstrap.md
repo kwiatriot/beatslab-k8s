@@ -363,16 +363,17 @@ Single node only — no loop applies here; `kubectl apply` reaches the whole
 cluster from wherever your kubeconfig points.
 
 ```bash
-kubectl apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
-kubectl get pods -n kube-flannel -w
+kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.0/manifests/calico.yaml
+kubectl get pods -n kube-system -l k8s-app=calico-node -w
 ```
 
-Calico is the alternative worth trying on a separate rebuild — it enforces
-NetworkPolicy, which Flannel doesn't, and most CKA NetworkPolicy tasks assume
-a CNI that does:
+Calico over Flannel because it enforces NetworkPolicy, which Flannel
+doesn't, and most CKA NetworkPolicy tasks assume a CNI that does. Flannel is
+the lighter-weight alternative worth trying on a separate rebuild if you
+just want pod networking with no NetworkPolicy semantics:
 
 ```bash
-kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.0/manifests/calico.yaml
+kubectl apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
 ```
 
 ---

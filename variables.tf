@@ -33,9 +33,15 @@ variable "ssh_public_key" {
 }
 
 variable "vm_gateway" {
-  description = "Default IPv4 gateway for the VM network"
+  description = "Default IPv4 gateway for the VM network (cluster 1, VLAN 31)"
   type        = string
   default     = "10.0.31.1"
+}
+
+variable "vm_gateway_cluster2" {
+  description = "IPv4 gateway for cluster 2's VM network (VLAN 40) — separate subnet used for the multi-network Istio mesh"
+  type        = string
+  default     = "10.0.40.1"
 }
 
 variable "dns_servers" {

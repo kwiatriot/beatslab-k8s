@@ -10,8 +10,9 @@ proxmox_node      = "infra-pve1-prod"
 ssh_public_key = "ssh-ed25519 AAAA... you@hostname"
 
 # Network — update to match your environment
-vm_gateway   = "10.0.31.1"
-dns_servers  = ["1.1.1.1", "8.8.8.8"]
+vm_gateway          = "10.0.31.1"
+vm_gateway_cluster2 = "10.0.40.1"
+dns_servers         = ["1.1.1.1", "8.8.8.8"]
 
 # VM sizing — defaults are 2 vCPU / 4 GB / 20 GB per node
 # vm_cpu_cores    = 2

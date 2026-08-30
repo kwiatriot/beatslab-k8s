@@ -1,11 +1,13 @@
 # beatslab-k8s
 
-Terraform (OpenTofu) config that provisions a 7-VM Proxmox homelab cluster —
-3 control-plane + 4 worker nodes — used for hands-on CKA/Kubernetes study.
-Despite the repo name, the accompanying runbooks bootstrap a `kubeadm`
-cluster, to match the CKA exam environment.
+Terraform (OpenTofu) config that provisions a Proxmox homelab spanning two
+`kubeadm` clusters, used for hands-on CKA/ICA study — cluster 1 for
+Kubernetes fundamentals, cluster 2 added to practice an Istio multi-cluster
+mesh between them.
 
 ## Topology
+
+**Cluster 1** — VLAN 31, `10.0.31.0/24`. 7 VMs, 3-node HA control plane.
 
 | Hostname       | VM ID | IP            | Role          |
 |----------------|-------|---------------|---------------|
@@ -19,8 +21,20 @@ cluster, to match the CKA exam environment.
 
 Control-plane HA is fronted by a floating VIP (`control_plane_vip`,
 default `10.0.31.59`) advertised at runtime by kube-vip — it isn't attached
-to any VM by Terraform. Defined in [main.tf](main.tf), sized via
-[variables.tf](variables.tf).
+to any VM by Terraform.
+
+**Cluster 2** — VLAN 40, `10.0.40.0/22`. 3 VMs, single control-plane (no HA,
+so no kube-vip). Deliberately a separate VLAN/subnet from cluster 1: it's the
+second network in the Istio multi-primary, multi-network mesh, reachable
+from cluster 1 only through an east-west gateway, not flat pod/node routing.
+
+| Hostname       | VM ID | IP            | Role          |
+|----------------|-------|---------------|---------------|
+| k8s2-server-1  | 401   | 10.0.40.51/22 | control-plane |
+| k8s2-worker-1  | 402   | 10.0.40.52/22 | worker        |
+| k8s2-worker-2  | 403   | 10.0.40.53/22 | worker        |
+
+Both defined in [main.tf](main.tf), sized via [variables.tf](variables.tf).
 
 ## Prerequisites
 
@@ -60,6 +74,8 @@ Runbooks in [docs/](docs/) pick up after `terraform apply`, in order:
 8. [cka-services-networking-practice.md](docs/cka-services-networking-practice.md) — Services, Endpoints, DNS, kube-proxy internals, Gateway API, and Ingress path/host/TLS routing
 9. [ica-traffic-management-practice.md](docs/ica-traffic-management-practice.md) — Istio VirtualService/DestinationRule routing, canary traffic shifting, fault injection, timeouts/retries, and circuit breaking (ICA study plan)
 10. [ica-security-mtls-authz-practice.md](docs/ica-security-mtls-authz-practice.md) — PeerAuthentication mTLS modes, ISTIO_MUTUAL DestinationRules, default-deny AuthorizationPolicy, and JWT-based RequestAuthentication (ICA study plan)
+11. [cka-cluster2-bootstrap.md](docs/cka-cluster2-bootstrap.md) — bootstrap cluster 2's single-control-plane kubeadm cluster on VLAN 40
+12. [ica-multicluster-mesh-setup.md](docs/ica-multicluster-mesh-setup.md) — join cluster 1 and cluster 2 into one Istio multi-primary, multi-network mesh (shared trust, east-west gateways, cross-cluster Bookinfo)
 
 ## Study Plan
 
