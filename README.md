@@ -23,16 +23,16 @@ Control-plane HA is fronted by a floating VIP (`control_plane_vip`,
 default `10.0.31.59`) advertised at runtime by kube-vip — it isn't attached
 to any VM by Terraform.
 
-**Cluster 2** — VLAN 40, `10.0.40.0/22`. 3 VMs, single control-plane (no HA,
+**Cluster 2** — VLAN 40, `10.0.40.0/24`. 3 VMs, single control-plane (no HA,
 so no kube-vip). Deliberately a separate VLAN/subnet from cluster 1: it's the
 second network in the Istio multi-primary, multi-network mesh, reachable
 from cluster 1 only through an east-west gateway, not flat pod/node routing.
 
 | Hostname       | VM ID | IP            | Role          |
 |----------------|-------|---------------|---------------|
-| k8s2-server-1  | 401   | 10.0.40.51/22 | control-plane |
-| k8s2-worker-1  | 402   | 10.0.40.52/22 | worker        |
-| k8s2-worker-2  | 403   | 10.0.40.53/22 | worker        |
+| k8s2-server-1  | 401   | 10.0.40.51/24 | control-plane |
+| k8s2-worker-1  | 402   | 10.0.40.52/24 | worker        |
+| k8s2-worker-2  | 403   | 10.0.40.53/24 | worker        |
 
 Both defined in [main.tf](main.tf), sized via [variables.tf](variables.tf).
 
