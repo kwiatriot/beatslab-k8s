@@ -1,49 +1,49 @@
 locals {
   # Cluster 1 — VLAN 31, 10.0.31.0/24. 3-node HA control plane (kube-vip VIP).
   cluster1_nodes = {
-    "k8s-server-1" = {
+    "c1-server-1" = {
       vm_id      = 301
       ip_address = "10.0.31.51/24"
       role       = "control-plane"
       vlan_id    = 31
       gateway    = var.vm_gateway
     }
-    "k8s-server-2" = {
+    "c1-server-2" = {
       vm_id      = 302
       ip_address = "10.0.31.52/24"
       role       = "control-plane"
       vlan_id    = 31
       gateway    = var.vm_gateway
     },
-    "k8s-server-3" = {
+    "c1-server-3" = {
       vm_id      = 303
       ip_address = "10.0.31.53/24"
       role       = "control-plane"
       vlan_id    = 31
       gateway    = var.vm_gateway
     }
-    "k8s-worker-1" = {
+    "c1-worker-1" = {
       vm_id      = 304
       ip_address = "10.0.31.54/24"
       role       = "worker"
       vlan_id    = 31
       gateway    = var.vm_gateway
     },
-    "k8s-worker-2" = {
+    "c1-worker-2" = {
       vm_id      = 305
       ip_address = "10.0.31.55/24"
       role       = "worker"
       vlan_id    = 31
       gateway    = var.vm_gateway
     }
-    "k8s-worker-3" = {
+    "c1-worker-3" = {
       vm_id      = 306
       ip_address = "10.0.31.56/24"
       role       = "worker"
       vlan_id    = 31
       gateway    = var.vm_gateway
     },
-    "k8s-worker-4" = {
+    "c1-worker-4" = {
       vm_id      = 307
       ip_address = "10.0.31.57/24"
       role       = "worker"
@@ -58,23 +58,23 @@ locals {
   # only needs to be reachable through the east-west gateway, not routed flat
   # with cluster 1's pod/node network.
   cluster2_nodes = {
-    "k8s2-server-1" = {
+    "c2-server-1" = {
       vm_id      = 401
-      ip_address = "10.0.40.51/22"
+      ip_address = "10.0.40.51/24"
       role       = "control-plane"
       vlan_id    = 40
       gateway    = var.vm_gateway_cluster2
     }
-    "k8s2-worker-1" = {
+    "c2-worker-1" = {
       vm_id      = 402
-      ip_address = "10.0.40.52/22"
+      ip_address = "10.0.40.52/24"
       role       = "worker"
       vlan_id    = 40
       gateway    = var.vm_gateway_cluster2
     },
-    "k8s2-worker-2" = {
+    "c2-worker-2" = {
       vm_id      = 403
-      ip_address = "10.0.40.53/22"
+      ip_address = "10.0.40.53/24"
       role       = "worker"
       vlan_id    = 40
       gateway    = var.vm_gateway_cluster2
