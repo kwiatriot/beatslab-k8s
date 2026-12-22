@@ -1,6 +1,6 @@
 # Cluster 2 Bootstrap: Single-Control-Plane kubeadm Cluster
 
-Runbook for turning the 3 Proxmox VMs on VLAN 40 (`10.0.40.0/22`) into a
+Runbook for turning the 3 Proxmox VMs on VLAN 40 (`10.0.40.0/24`) into a
 second, independent `kubeadm` cluster — the second half of the Istio
 multi-cluster mesh set up in
 [ica-multicluster-mesh-setup.md](ica-multicluster-mesh-setup.md). Same
@@ -221,7 +221,7 @@ kubectl --context=cluster2 get nodes -o wide
   `kubeadm token create --print-join-command` (no certificate-key needed
   here — that's only for control-plane joins, and this cluster only has one
   control-plane node).
-- **VLAN/gateway:** all 3 nodes are on VLAN 40 (`10.0.40.0/22`, gateway
+- **VLAN/gateway:** all 3 nodes are on VLAN 40 (`10.0.40.0/24`, gateway
   `10.0.40.1` per `variables.tf`'s `vm_gateway_cluster2`) — if `kubeadm
   init`/`join` hangs, confirm the node can reach its gateway and DNS first.
 - **Cross-VLAN reachability:** the mesh setup doc assumes routing between

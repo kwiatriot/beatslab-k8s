@@ -52,7 +52,7 @@ locals {
     }
   }
 
-  # Cluster 2 — VLAN 40, 10.0.40.0/22. Single control-plane node, no kube-vip
+  # Cluster 2 — VLAN 40, 10.0.40.0/24. Single control-plane node, no kube-vip
   # (no HA to front). Separate network/subnet from cluster 1 on purpose: this
   # is the "multi-network" side of the Istio multi-primary mesh, so cluster 2
   # only needs to be reachable through the east-west gateway, not routed flat
